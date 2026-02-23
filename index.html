@@ -1,0 +1,171 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Menu, 
+  ShoppingCart, 
+  Home, 
+  Bookmark, 
+  Bell, 
+  User, 
+  CheckCircle2, 
+  X 
+} from 'lucide-react';
+
+const PHONES = [
+  { id: 1, name: "iPhone 17 Pro Max", color: "Cosmic Orange", img: "https://cdn0.it4profit.com/s3size/el:t/rt:fill/w:512/plain/s3://cms/product/2d/22/2d22e5e521d6491cf0dd8c0c8a47f2eb/250915140013863146.webp" },
+  { id: 2, name: "iPhone Air", color: "Sky Blue", img: "https://cdn0.it4profit.com/s3size/el:t/rt:fill/w:512/plain/s3://cms/product/da/d5/dad5ba5bcce04d50f963570caa794cec/250915140019411801.webp" },
+  { id: 3, name: "iPhone 16 Plus", color: "Teal", img: "https://cdn0.it4profit.com/s3size/el:t/rt:fill/w:512/plain/s3://cms/product/1f/79/1f792112fae1a356bfa49ed9b464803f/250331120209977245.webp" },
+  { id: 4, name: "iPhone 16", color: "Pink", img: "https://cdn0.it4profit.com/s3size/el:t/rt:fill/w:512/plain/s3://cms/product/a0/98/a0984fe41fc335f8195bc46eb02762e1/250331120132866795.webp" },
+  { id: 5, name: "iPhone 16e", color: "White", img: "https://cdn0.it4profit.com/s3size/el:t/rt:fill/w:512/plain/s3://cms/product/36/04/36042240a015dd0af9eed4b7fa1177bf/250331120254112650.webp" },
+  { id: 6, name: "iPhone 16", color: "Black", img: "https://cdn0.it4profit.com/s3size/el:t/rt:fill/w:512/plain/s3://cms/product/dd/e3/dde3e0f4b53af14a845261f4d49a3e32/250331120218624932.webp" },
+  { id: 7, name: "iPhone 16", color: "White", img: "https://cdn0.it4profit.com/s3size/el:t/rt:fill/w:512/plain/s3://cms/product/cb/ee/cbee63a408df2243350295319090528c/250331120147977088.webp" },
+  { id: 8, name: "iPhone 15", color: "Green", img: "https://cdn0.it4profit.com/s3size/el:t/rt:fill/w:512/plain/s3://cms/product/1c/b7/1cb7dde1aa311fb4a6f021c1ddf67f87/250331120207875455.webp" },
+  { id: 9, name: "iPhone 15 Plus", color: "Yellow", img: "https://cdn0.it4profit.com/s3size/el:t/rt:fill/w:512/plain/s3://cms/product/e4/58/e458539c0fe925219acf33c2c3cc23ee/250409160019013245.webp" },
+];
+
+const App = () => {
+  const [cart, setCart] = useState([]);
+  const [view, setView] = useState('home'); // 'home' або 'cart'
+  const [showModal, setShowModal] = useState(false);
+
+  // Додавання/видалення з кошика при кліку на картку
+  const toggleCart = (phone) => {
+    if (cart.find(item => item.id === phone.id)) {
+      setCart(cart.filter(item => item.id !== phone.id));
+    } else {
+      setCart([...cart, phone]);
+    }
+  };
+
+  const handleOrder = () => {
+    setShowModal(true);
+  };
+
+  const resetApp = () => {
+    setCart([]);
+    setShowModal(false);
+    setView('home');
+  };
+
+  return (
+    <div className="flex flex-col h-screen bg-gray-100 font-sans max-w-md mx-auto relative overflow-hidden shadow-2xl border-x">
+      {/* Header */}
+      <header className="bg-white border-b px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+        <Menu className="w-6 h-6 text-gray-700 cursor-pointer" />
+        <h1 className="text-xl font-bold text-gray-800">Get Phone</h1>
+        <div 
+          className="relative cursor-pointer" 
+          onClick={() => setView('cart')}
+        >
+          <ShoppingCart className="w-6 h-6 text-gray-700" />
+          {cart.length > 0 && (
+            <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+              {cart.length}
+            </span>
+          )}
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto p-4 pb-20">
+        {view === 'home' ? (
+          <div className="grid grid-cols-2 gap-4">
+            {PHONES.map((phone) => {
+              const isInCart = cart.find(item => item.id === phone.id);
+              return (
+                <div 
+                  key={phone.id}
+                  onClick={() => toggleCart(phone)}
+                  className={`bg-white rounded-xl p-3 shadow-sm flex flex-col items-center transition-all cursor-pointer border-2 ${
+                    isInCart ? 'border-green-400 bg-green-50 scale-95' : 'border-transparent'
+                  }`}
+                >
+                  <div className="h-40 w-full flex items-center justify-center mb-2 overflow-hidden">
+                    <img 
+                      src={phone.img} 
+                      alt={phone.name} 
+                      className="max-h-full max-w-full object-contain"
+                      onError={(e) => { e.target.src = 'https://via.placeholder.com/150?text=iPhone'; }}
+                    />
+                  </div>
+                  <h3 className="text-sm font-bold text-gray-800 text-center">{phone.name}</h3>
+                  <p className="text-[10px] text-gray-500">{phone.color}</p>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <h2 className="text-4xl font-black text-purple-600 mb-6">Cart</h2>
+            {cart.length === 0 ? (
+              <div className="text-center py-10">
+                <p className="text-gray-500 italic">Ваш кошик порожній</p>
+                <button 
+                  onClick={() => setView('home')}
+                  className="mt-4 text-blue-500 font-bold"
+                >
+                  Повернутися до вибору
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="space-y-3">
+                  {cart.map((item) => (
+                    <div key={item.id} className="bg-white rounded-2xl p-4 shadow-md flex items-center space-x-4 border border-gray-100">
+                      <img src={item.img} alt={item.name} className="w-16 h-16 object-contain" />
+                      <div>
+                        <h3 className="text-lg font-bold text-gray-800">{item.name}</h3>
+                        <p className="text-sm text-gray-500">{item.color}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="pt-10 flex justify-center">
+                  <button 
+                    onClick={handleOrder}
+                    className="bg-blue-600 text-white text-xl font-bold py-4 px-12 rounded-full shadow-lg hover:bg-blue-700 active:scale-95 transition-all"
+                  >
+                    Get Phones
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </main>
+
+      {/* Bottom Navigation */}
+      <nav className="bg-white border-t p-3 flex items-center justify-around sticky bottom-0 z-10 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+        <Home 
+          className={`w-6 h-6 cursor-pointer ${view === 'home' ? 'text-gray-900' : 'text-gray-300'}`} 
+          onClick={() => setView('home')}
+        />
+        <Bookmark className="w-6 h-6 text-gray-300 cursor-pointer" />
+        <Bell className="w-6 h-6 text-gray-300 cursor-pointer" />
+        <User className="w-6 h-6 text-gray-300 cursor-pointer" />
+      </nav>
+
+      {/* Success Modal */}
+      {showModal && (
+        <div className="absolute inset-0 bg-black/50 flex items-center justify-center p-6 z-50 animate-in fade-in duration-300">
+          <div className="bg-gradient-to-br from-green-400 to-blue-500 rounded-3xl p-8 w-full shadow-2xl flex flex-col items-center text-center animate-in zoom-in-95 duration-300">
+            <div className="bg-white rounded-full p-2 mb-4">
+              <CheckCircle2 className="w-16 h-16 text-green-500" />
+            </div>
+            <h3 className="text-white text-2xl font-bold mb-6">
+              Your phones are on the way
+            </h3>
+            <button 
+              onClick={resetApp}
+              className="bg-white text-gray-800 font-bold py-3 px-8 rounded-xl shadow-md active:scale-95 transition-all"
+            >
+              Get More
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;
